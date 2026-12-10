@@ -5,7 +5,7 @@ test("kayıt ol → işlem ekle → dashboard'da gör → ara → çıkış yap"
   await registerNewUser(page);
 
   // Yeni kullanıcının özeti boştur
-  await expect(page.getByTestId("Toplam gider")).toHaveText("0,00 ₺");
+  await expect(page.getByTestId("summary-expense")).toHaveText("0,00 ₺");
 
   await addTransaction(page, {
     type: "Gelir",
@@ -15,9 +15,9 @@ test("kayıt ol → işlem ekle → dashboard'da gör → ara → çıkış yap"
   });
   await addTransaction(page, { amount: "1.250,50", category: "Yemek", description: "Öğle yemeği" });
 
-  await expect(page.getByTestId("Toplam gelir")).toHaveText("4.000,00 ₺");
-  await expect(page.getByTestId("Toplam gider")).toHaveText("1.250,50 ₺");
-  await expect(page.getByTestId("Net bakiye")).toHaveText("2.749,50 ₺");
+  await expect(page.getByTestId("summary-income")).toHaveText("4.000,00 ₺");
+  await expect(page.getByTestId("summary-expense")).toHaveText("1.250,50 ₺");
+  await expect(page.getByTestId("summary-net")).toHaveText("2.749,50 ₺");
 
   // İşlem listesinde Türkçe karakterle arama
   await page.getByRole("link", { name: "İşlemler", exact: true }).click();

@@ -79,8 +79,10 @@ describe("veri izolasyonu: her kullanıcı yalnızca kendi verisini görür", ()
         date: day("2026-12-05"),
         description: null,
       }),
-    ).rejects.toThrow("İşlem bulunamadı");
-    await expect(deleteTransaction(db, ayse.id, aliTxId)).rejects.toThrow("İşlem bulunamadı");
+    ).rejects.toThrow("errors.transactionNotFound");
+    await expect(deleteTransaction(db, ayse.id, aliTxId)).rejects.toThrow(
+      "errors.transactionNotFound",
+    );
     expect(await db.transaction.count({ where: { id: aliTxId } })).toBe(1);
   });
 
@@ -93,12 +95,14 @@ describe("veri izolasyonu: her kullanıcı yalnızca kendi verisini görür", ()
         date: day("2026-12-05"),
         description: null,
       }),
-    ).rejects.toThrow("Kategori bulunamadı");
+    ).rejects.toThrow("errors.categoryNotFound");
   });
 
   it("başkasının kategorisine bütçe konamaz ve silinemez", async () => {
-    await expect(setBudget(db, ayse.id, aliYemek, 100000)).rejects.toThrow("Kategori bulunamadı");
-    await expect(deleteCategory(db, ayse.id, aliYemek)).rejects.toThrow("Kategori bulunamadı");
+    await expect(setBudget(db, ayse.id, aliYemek, 100000)).rejects.toThrow(
+      "errors.categoryNotFound",
+    );
+    await expect(deleteCategory(db, ayse.id, aliYemek)).rejects.toThrow("errors.categoryNotFound");
   });
 });
 
@@ -112,11 +116,14 @@ describe("iş kuralları", () => {
         date: day("2026-12-05"),
         description: null,
       }),
-    ).rejects.toThrow("Kategori işlem türüyle uyuşmuyor");
+    ).rejects.toThrow("errors.categoryTypeMismatch");
   });
 
   it("işlemi olan kategori silinemez", async () => {
-    await expect(deleteCategory(db, ali.id, aliYemek)).rejects.toThrow(/1 işlem var/);
+    await expect(deleteCategory(db, ali.id, aliYemek)).rejects.toMatchObject({
+      message: "errors.categoryHasTransactions",
+      params: { count: 1 },
+    });
   });
 
   it("açıklamada Türkçe karakterlerle arama yapılır", async () => {

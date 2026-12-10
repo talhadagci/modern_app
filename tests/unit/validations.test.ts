@@ -19,7 +19,7 @@ describe("transactionSchema", () => {
     expect(r.description).toBeNull();
   });
 
-  it("Türkçe hata mesajı döner", () => {
+  it("hata mesajı olarak çeviri anahtarı döner", () => {
     const r = transactionSchema.safeParse({
       type: "EXPENSE",
       amount: "0",
@@ -28,9 +28,9 @@ describe("transactionSchema", () => {
     });
     expect(r.success).toBe(false);
     const messages = r.error!.issues.map((i) => i.message);
-    expect(messages).toContain("Tutar sıfırdan büyük olmalı");
-    expect(messages).toContain("Kategori seçin");
-    expect(messages).toContain("Geçerli bir tarih seçin");
+    expect(messages).toContain("errors.amountZero");
+    expect(messages).toContain("errors.categoryRequired");
+    expect(messages).toContain("errors.dateInvalid");
   });
 });
 
