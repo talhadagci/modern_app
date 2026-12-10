@@ -1,13 +1,18 @@
 "use client";
 
 import { Cell, Pie, PieChart, ResponsiveContainer, Tooltip } from "recharts";
-import { formatTRY } from "@/lib/finance/money";
+import { useI18n } from "@/i18n/client";
+import { formatPercent, formatTRY } from "@/lib/finance/money";
 import type { CategorySlice } from "@/lib/finance/summary";
 
 export function CategoryPieChart({ data }: { data: CategorySlice[] }) {
+  const { t, cat, locale } = useI18n();
+
   if (data.length === 0) {
-    return <p className="py-10 text-center text-muted-foreground">Bu ay gider yok.</p>;
+    return <p className="py-10 text-center text-muted-foreground">{t("dashboard.noExpenses")}</p>;
   }
+
+  const slices = data.map((slice) => ({ ...slice, name: cat(slice.name) }));
 
   return (
     <div className="grid gap-4">
@@ -15,7 +20,7 @@ export function CategoryPieChart({ data }: { data: CategorySlice[] }) {
         <ResponsiveContainer width="100%" height="100%">
           <PieChart>
             <Pie
-              data={data}
+              data={slices}
               dataKey="total"
               nameKey="name"
               innerRadius="55%"
@@ -23,12 +28,12 @@ export function CategoryPieChart({ data }: { data: CategorySlice[] }) {
               paddingAngle={2}
               stroke="none"
             >
-              {data.map((slice) => (
+              {slices.map((slice) => (
                 <Cell key={slice.categoryId} fill={slice.color} />
               ))}
             </Pie>
             <Tooltip
-              formatter={(value) => formatTRY(Number(value))}
+              formatter={(value) => formatTRY(Number(value), locale)}
               contentStyle={{
                 background: "var(--popover)",
                 color: "var(--popover-foreground)",
@@ -41,7 +46,7 @@ export function CategoryPieChart({ data }: { data: CategorySlice[] }) {
         </ResponsiveContainer>
       </div>
       <ul className="grid gap-2 text-sm">
-        {data.map((slice) => (
+        {slices.map((slice) => (
           <li key={slice.categoryId} className="flex items-center gap-2">
             <span
               className="size-2.5 rounded-full"
@@ -50,9 +55,11 @@ export function CategoryPieChart({ data }: { data: CategorySlice[] }) {
             />
             <span className="flex-1 truncate">{slice.name}</span>
             <span className="text-muted-foreground tabular-nums">
-              %{slice.percent.toLocaleString("tr-TR")}
+              {formatPercent(slice.percent, locale)}
             </span>
-            <span className="text-right font-medium tabular-nums">{formatTRY(slice.total)}</span>
+            <span className="text-right font-medium tabular-nums">
+              {formatTRY(slice.total, locale)}
+            </span>
           </li>
         ))}
       </ul>

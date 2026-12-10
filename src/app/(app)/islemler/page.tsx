@@ -6,6 +6,7 @@ import { Amount } from "@/components/shared/amount";
 import { AddTransactionButton } from "@/components/transactions/add-transaction-button";
 import { TransactionFilters } from "@/components/transactions/transaction-filters";
 import { TransactionList } from "@/components/transactions/transaction-list";
+import { getI18n } from "@/i18n/server";
 import { db } from "@/lib/db";
 import { calcSummary } from "@/lib/finance/summary";
 import { parseTransactionFilters } from "@/lib/validations/filters";
@@ -15,10 +16,14 @@ import { requireUser } from "@/server/session";
 
 const PAGE_SIZE = 50;
 
-export const metadata: Metadata = { title: "İşlemler" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getI18n();
+  return { title: t("transactions.title") };
+}
 
 export default async function TransactionsPage({ searchParams }: PageProps<"/islemler">) {
   const user = await requireUser();
+  const { t, txCount } = await getI18n();
   const params = await searchParams;
   const filters = parseTransactionFilters(params);
   const visible = Math.min(Math.max(Number(params.goster) || PAGE_SIZE, PAGE_SIZE), 5000);
@@ -32,7 +37,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/isl
   return (
     <div className="grid gap-6">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">İşlemler</h1>
+        <h1 className="text-2xl font-semibold">{t("transactions.title")}</h1>
         <AddTransactionButton categories={categories} />
       </div>
 
@@ -44,7 +49,7 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/isl
 
       <Card>
         <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2">
-          <CardTitle className="text-base">{transactions.length} işlem</CardTitle>
+          <CardTitle className="text-base">{txCount(transactions.length)}</CardTitle>
           <div className="flex gap-4 text-sm">
             <Amount value={summary.income} type="INCOME" />
             <Amount value={summary.expense} type="EXPENSE" />
@@ -54,17 +59,13 @@ export default async function TransactionsPage({ searchParams }: PageProps<"/isl
           <TransactionList
             transactions={transactions.slice(0, visible)}
             categories={categories}
-            emptyText={
-              isFiltered
-                ? "Filtrelere uyan işlem bulunamadı."
-                : "Henüz işlem yok. İlk işlemini ekle!"
-            }
+            emptyText={isFiltered ? t("transactions.emptyFiltered") : t("transactions.emptyFirst")}
           />
           {transactions.length > visible && (
             <div className="mt-4 flex justify-center">
               <Button variant="outline" asChild>
                 <Link href={moreHref(params, visible + PAGE_SIZE)} scroll={false}>
-                  Daha fazla göster ({transactions.length - visible} işlem daha)
+                  {t("transactions.showMore", { count: transactions.length - visible })}
                 </Link>
               </Button>
             </div>

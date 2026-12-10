@@ -12,7 +12,7 @@ export async function hashPassword(password: string) {
 /** Kullanıcıyı oluşturur ve hazır kategorileri hesabına kopyalar. */
 export async function createUser(db: Db, input: { name: string; email: string; password: string }) {
   const exists = await db.user.findUnique({ where: { email: input.email }, select: { id: true } });
-  if (exists) throw new DomainError("Bu e-posta adresiyle kayıtlı bir hesap zaten var");
+  if (exists) throw new DomainError("errors.emailTaken");
 
   const passwordHash = await hashPassword(input.password);
   return db.user.create({

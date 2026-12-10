@@ -13,12 +13,14 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { useI18n } from "@/i18n/client";
 import type { CategoryOption } from "./types";
 
 const ALL = "hepsi";
 
 /** Filtreler URL'de tutulur; böylece bağlantı paylaşılabilir ve geri tuşu çalışır. */
 export function TransactionFilters({ categories }: { categories: CategoryOption[] }) {
+  const { t, cat } = useI18n();
   const router = useRouter();
   const params = useSearchParams();
   const [pending, startTransition] = useTransition();
@@ -56,28 +58,28 @@ export function TransactionFilters({ categories }: { categories: CategoryOption[
           name="q"
           key={params.get("q") ?? ""}
           defaultValue={params.get("q") ?? ""}
-          placeholder="Açıklamada ara… (Enter)"
+          placeholder={t("transactions.searchPlaceholder")}
           className="pl-9"
-          aria-label="Açıklamada ara"
+          aria-label={t("transactions.searchLabel")}
         />
       </form>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="filter-type">Tür</Label>
+        <Label htmlFor="filter-type">{t("transactions.type")}</Label>
         <Select value={type} onValueChange={(v) => update({ tur: v })}>
           <SelectTrigger id="filter-type" className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Tümü</SelectItem>
-            <SelectItem value="gelir">Gelir</SelectItem>
-            <SelectItem value="gider">Gider</SelectItem>
+            <SelectItem value={ALL}>{t("common.all")}</SelectItem>
+            <SelectItem value="gelir">{t("common.income")}</SelectItem>
+            <SelectItem value="gider">{t("common.expense")}</SelectItem>
           </SelectContent>
         </Select>
       </div>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="filter-category">Kategori</Label>
+        <Label htmlFor="filter-category">{t("transactions.category")}</Label>
         <Select
           value={params.get("kategori") ?? ALL}
           onValueChange={(v) => update({ kategori: v })}
@@ -86,10 +88,12 @@ export function TransactionFilters({ categories }: { categories: CategoryOption[
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value={ALL}>Tümü</SelectItem>
+            <SelectItem value={ALL}>{t("common.all")}</SelectItem>
             {visibleCategories.map((c) => (
               <SelectItem key={c.id} value={c.id}>
-                {c.name} {type === ALL && `(${c.type === "INCOME" ? "gelir" : "gider"})`}
+                {cat(c.name)}{" "}
+                {type === ALL &&
+                  `(${c.type === "INCOME" ? t("common.incomeLower") : t("common.expenseLower")})`}
               </SelectItem>
             ))}
           </SelectContent>
@@ -97,7 +101,7 @@ export function TransactionFilters({ categories }: { categories: CategoryOption[
       </div>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="filter-from">Başlangıç</Label>
+        <Label htmlFor="filter-from">{t("transactions.from")}</Label>
         <Input
           id="filter-from"
           type="date"
@@ -107,7 +111,7 @@ export function TransactionFilters({ categories }: { categories: CategoryOption[
       </div>
 
       <div className="grid gap-1.5">
-        <Label htmlFor="filter-to">Bitiş</Label>
+        <Label htmlFor="filter-to">{t("transactions.to")}</Label>
         <Input
           id="filter-to"
           type="date"
@@ -123,7 +127,7 @@ export function TransactionFilters({ categories }: { categories: CategoryOption[
           disabled={!hasFilters}
           onClick={() => startTransition(() => router.replace("/islemler", { scroll: false }))}
         >
-          <XIcon /> Temizle
+          <XIcon /> {t("transactions.clear")}
         </Button>
       </div>
     </div>

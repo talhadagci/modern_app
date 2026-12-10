@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from "@/i18n/config";
 import { toMonthKey, formatMonthShort, type MonthKey } from "./dates";
 import type { CategoryLike, TxLike } from "./types";
 
@@ -60,7 +61,7 @@ export function groupExpensesByCategory(
       const cat = byId.get(categoryId);
       return {
         categoryId,
-        name: cat?.name ?? "Bilinmeyen",
+        name: cat?.name ?? "—",
         color: cat?.color ?? FALLBACK_COLORS[i % FALLBACK_COLORS.length],
         total,
         percent: grand === 0 ? 0 : Math.round((total / grand) * 1000) / 10,
@@ -88,9 +89,13 @@ export interface MonthBar {
 }
 
 /** Verilen aylar için gelir-gider karşılaştırması (işlemi olmayan aylar 0). */
-export function monthlyComparison(txs: readonly TxLike[], months: readonly MonthKey[]): MonthBar[] {
+export function monthlyComparison(
+  txs: readonly TxLike[],
+  months: readonly MonthKey[],
+  locale: Locale = DEFAULT_LOCALE,
+): MonthBar[] {
   const rows = new Map<MonthKey, MonthBar>(
-    months.map((m) => [m, { month: m, label: formatMonthShort(m), income: 0, expense: 0 }]),
+    months.map((m) => [m, { month: m, label: formatMonthShort(m, locale), income: 0, expense: 0 }]),
   );
   for (const tx of txs) {
     const row = rows.get(toMonthKey(tx.date));

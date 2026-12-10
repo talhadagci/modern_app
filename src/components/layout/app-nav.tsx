@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useI18n } from "@/i18n/client";
 import { cn } from "@/lib/utils";
 import { NAV_LINKS } from "./nav-links";
 
@@ -12,9 +13,10 @@ function useIsActive() {
 
 /** Masaüstü: başlıktaki yatay menü */
 export function DesktopNav() {
+  const { t } = useI18n();
   const isActive = useIsActive();
   return (
-    <nav className="hidden items-center gap-1 md:flex" aria-label="Ana menü">
+    <nav className="hidden items-center gap-1 md:flex" aria-label={t("nav.mainMenu")}>
       {NAV_LINKS.map(({ href, label }) => (
         <Link
           key={href}
@@ -24,7 +26,7 @@ export function DesktopNav() {
             isActive(href) && "bg-muted text-foreground",
           )}
         >
-          {label}
+          {t(label)}
         </Link>
       ))}
     </nav>
@@ -33,11 +35,12 @@ export function DesktopNav() {
 
 /** Mobil: ekranın altına sabit menü */
 export function MobileNav() {
+  const { t } = useI18n();
   const isActive = useIsActive();
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t bg-background/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
-      aria-label="Alt menü"
+      aria-label={t("nav.bottomMenu")}
     >
       <ul className="grid grid-cols-4">
         {NAV_LINKS.map(({ href, label, icon: Icon }) => (
@@ -50,7 +53,7 @@ export function MobileNav() {
               )}
             >
               <Icon className="size-5" aria-hidden />
-              {label}
+              {t(label)}
             </Link>
           </li>
         ))}

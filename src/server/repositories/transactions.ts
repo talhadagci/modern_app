@@ -29,8 +29,8 @@ export function listTransactionsBetween(db: Db, userId: string, start: Date, end
 
 async function assertCategory(db: Db, userId: string, categoryId: string, type: string) {
   const category = await db.category.findFirst({ where: { id: categoryId, userId } });
-  if (!category) throw new DomainError("Kategori bulunamadı");
-  if (category.type !== type) throw new DomainError("Kategori işlem türüyle uyuşmuyor");
+  if (!category) throw new DomainError("errors.categoryNotFound");
+  if (category.type !== type) throw new DomainError("errors.categoryTypeMismatch");
 }
 
 export async function createTransaction(db: Db, userId: string, input: TransactionInput) {
@@ -45,12 +45,12 @@ export async function updateTransaction(
   input: TransactionInput,
 ) {
   const existing = await db.transaction.findFirst({ where: { id, userId }, select: { id: true } });
-  if (!existing) throw new DomainError("İşlem bulunamadı");
+  if (!existing) throw new DomainError("errors.transactionNotFound");
   await assertCategory(db, userId, input.categoryId, input.type);
   return db.transaction.update({ where: { id }, data: input });
 }
 
 export async function deleteTransaction(db: Db, userId: string, id: string) {
   const { count } = await db.transaction.deleteMany({ where: { id, userId } });
-  if (count === 0) throw new DomainError("İşlem bulunamadı");
+  if (count === 0) throw new DomainError("errors.transactionNotFound");
 }

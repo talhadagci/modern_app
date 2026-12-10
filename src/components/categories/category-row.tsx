@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { CategoryDot } from "@/components/shared/category-dot";
 import { ConfirmDelete } from "@/components/shared/confirm-delete";
+import { useI18n } from "@/i18n/client";
 import { deleteCategoryAction } from "@/server/actions/categories";
 import type { CategoryOption } from "@/components/transactions/types";
 import { CategoryFormDialog } from "./category-form-dialog";
@@ -19,21 +20,23 @@ export function CategoryRow({
   isDefault: boolean;
   transactionCount: number;
 }) {
+  const { t, cat, txCount } = useI18n();
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const name = cat(category.name);
 
   return (
     <li className="flex items-center gap-3 py-2">
       <CategoryDot color={category.color} />
-      <span className="flex-1 truncate">{category.name}</span>
-      {isDefault && <Badge variant="secondary">Hazır</Badge>}
-      <span className="w-16 text-right text-xs text-muted-foreground">
-        {transactionCount} işlem
-      </span>
+      <div className="min-w-0 flex-1">
+        <p className="truncate">{name}</p>
+        <p className="text-xs text-muted-foreground">{txCount(transactionCount)}</p>
+      </div>
+      {isDefault && <Badge variant="secondary">{t("categories.builtIn")}</Badge>}
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`${category.name} düzenle`}
+        aria-label={t("categories.editLabel", { name })}
         onClick={() => setEditOpen(true)}
       >
         <PencilIcon />
@@ -41,7 +44,7 @@ export function CategoryRow({
       <Button
         variant="ghost"
         size="icon"
-        aria-label={`${category.name} sil`}
+        aria-label={t("categories.deleteLabel", { name })}
         onClick={() => setDeleteOpen(true)}
       >
         <Trash2Icon />
@@ -56,11 +59,11 @@ export function CategoryRow({
       <ConfirmDelete
         open={deleteOpen}
         onOpenChange={setDeleteOpen}
-        title={`"${category.name}" silinsin mi?`}
+        title={t("categories.deleteTitle", { name })}
         description={
           transactionCount > 0
-            ? `Bu kategoride ${transactionCount} işlem var. Önce işlemleri başka bir kategoriye taşımalısın.`
-            : "Kategori kalıcı olarak silinecek."
+            ? t("categories.deleteBlocked", { count: transactionCount })
+            : t("categories.deleteDescription")
         }
         onConfirm={() => deleteCategoryAction(category.id)}
       />

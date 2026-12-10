@@ -10,13 +10,15 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useI18n } from "@/i18n/client";
 import { logoutAction } from "@/server/actions/auth";
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
+  const { t } = useI18n();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" aria-label="Hesap menüsü">
+        <Button variant="ghost" size="icon" aria-label={t("header.accountMenu")}>
           <UserIcon className="size-5" />
         </Button>
       </DropdownMenuTrigger>
@@ -27,7 +29,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => logoutAction()}>
-          <LogOutIcon /> Çıkış yap
+          <LogOutIcon /> {t("header.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

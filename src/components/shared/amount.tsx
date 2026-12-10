@@ -1,3 +1,6 @@
+"use client";
+
+import { useI18n } from "@/i18n/client";
 import { formatTRY } from "@/lib/finance/money";
 import { cn } from "@/lib/utils";
 
@@ -11,6 +14,7 @@ export function Amount({
   type?: "INCOME" | "EXPENSE" | string;
   className?: string;
 }) {
+  const { locale } = useI18n();
   const sign = type === "INCOME" ? "+" : type === "EXPENSE" ? "−" : "";
   return (
     <span
@@ -22,7 +26,7 @@ export function Amount({
       )}
     >
       {sign}
-      {formatTRY(value)}
+      {formatTRY(value, locale)}
     </span>
   );
 }

@@ -17,7 +17,7 @@ export async function loginAction(_prev: FormState, formData: FormData): Promise
     return { ok: true };
   } catch (error) {
     if (error instanceof AuthError) {
-      return { ok: false, message: "E-posta veya şifre hatalı", values: formValues(formData) };
+      return { ok: false, message: "auth.invalidCredentials", values: formValues(formData) };
     }
     throw error; // başarılı girişte Next.js yönlendirmesi bir hata olarak fırlatılır
   }

@@ -12,6 +12,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
+import { useI18n } from "@/i18n/client";
 import type { FormState } from "@/lib/validations/common";
 
 /** Silme onayı; iş kuralı hatası varsa (ör. kategoride işlem var) bildirim gösterir. */
@@ -28,6 +29,7 @@ export function ConfirmDelete({
   description: string;
   onConfirm: () => Promise<FormState>;
 }) {
+  const { t, msg } = useI18n();
   const [pending, startTransition] = useTransition();
 
   return (
@@ -38,7 +40,7 @@ export function ConfirmDelete({
           <AlertDialogDescription>{description}</AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Vazgeç</AlertDialogCancel>
+          <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={pending}
@@ -46,13 +48,16 @@ export function ConfirmDelete({
               event.preventDefault();
               startTransition(async () => {
                 const result = await onConfirm();
-                if (result.ok) toast.success(result.message);
-                else toast.error(result.message ?? "Bir hata oluştu");
+                if (result.ok) toast.success(msg(result.message));
+                else
+                  toast.error(
+                    result.message ? msg(result.message, result.messageParams) : t("common.error"),
+                  );
                 onOpenChange(false);
               });
             }}
           >
-            {pending ? "Siliniyor…" : "Sil"}
+            {pending ? t("common.deleting") : t("common.delete")}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

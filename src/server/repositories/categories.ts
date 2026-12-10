@@ -30,7 +30,7 @@ async function ensureUniqueName(
     where: { userId, name, type, NOT: exceptId ? { id: exceptId } : undefined },
     select: { id: true },
   });
-  if (clash) throw new DomainError("Bu isimde bir kategori zaten var");
+  if (clash) throw new DomainError("errors.categoryExists");
 }
 
 export async function createCategory(db: Db, userId: string, input: CategoryInput) {
@@ -46,7 +46,7 @@ export async function updateCategory(
   input: Pick<CategoryInput, "name" | "color">,
 ) {
   const current = await db.category.findFirst({ where: { id, userId } });
-  if (!current) throw new DomainError("Kategori bulunamadı");
+  if (!current) throw new DomainError("errors.categoryNotFound");
   await ensureUniqueName(db, userId, input.name, current.type, id);
   return db.category.update({ where: { id }, data: { name: input.name, color: input.color } });
 }
@@ -56,11 +56,11 @@ export async function deleteCategory(db: Db, userId: string, id: string) {
     where: { id, userId },
     include: { _count: { select: { transactions: true } } },
   });
-  if (!category) throw new DomainError("Kategori bulunamadı");
+  if (!category) throw new DomainError("errors.categoryNotFound");
   if (category._count.transactions > 0) {
-    throw new DomainError(
-      `Bu kategoride ${category._count.transactions} işlem var. Önce işlemleri başka bir kategoriye taşıyın veya silin.`,
-    );
+    throw new DomainError("errors.categoryHasTransactions", {
+      count: category._count.transactions,
+    });
   }
   await db.category.delete({ where: { id } });
 }

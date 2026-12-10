@@ -12,26 +12,24 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { FormField } from "@/components/shared/form-field";
+import { FormField, FormMessage } from "@/components/shared/form-field";
+import { useI18n } from "@/i18n/client";
 import { loginAction } from "@/server/actions/auth";
 
 export function LoginForm() {
+  const { t } = useI18n();
   const [state, action, pending] = useActionState(loginAction, { ok: false });
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Giriş yap</CardTitle>
-        <CardDescription>Harcamalarını takip etmeye devam et.</CardDescription>
+        <CardTitle>{t("auth.loginTitle")}</CardTitle>
+        <CardDescription>{t("auth.loginDescription")}</CardDescription>
       </CardHeader>
       <form action={action} noValidate>
         <CardContent className="grid gap-4">
-          {state.message && (
-            <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
-              {state.message}
-            </p>
-          )}
-          <FormField id="email" label="E-posta" errors={state.errors?.email}>
+          <FormMessage state={state} />
+          <FormField id="email" label={t("auth.email")} errors={state.errors?.email}>
             <Input
               id="email"
               name="email"
@@ -41,7 +39,7 @@ export function LoginForm() {
               required
             />
           </FormField>
-          <FormField id="password" label="Şifre" errors={state.errors?.password}>
+          <FormField id="password" label={t("auth.password")} errors={state.errors?.password}>
             <Input
               id="password"
               name="password"
@@ -53,15 +51,15 @@ export function LoginForm() {
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Giriş yapılıyor…" : "Giriş yap"}
+            {pending ? t("auth.loggingIn") : t("auth.login")}
           </Button>
           <p className="text-sm text-muted-foreground">
-            Hesabın yok mu?{" "}
+            {t("auth.noAccount")}{" "}
             <Link
               href="/kayit"
               className="font-medium text-foreground underline underline-offset-4"
             >
-              Kayıt ol
+              {t("auth.registerLink")}
             </Link>
           </p>
         </CardFooter>

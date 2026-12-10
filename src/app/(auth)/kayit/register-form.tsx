@@ -12,27 +12,25 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { FormField } from "@/components/shared/form-field";
+import { FormField, FormMessage } from "@/components/shared/form-field";
+import { useI18n } from "@/i18n/client";
 import { registerAction } from "@/server/actions/auth";
 
 export function RegisterForm() {
+  const { t } = useI18n();
   const [state, action, pending] = useActionState(registerAction, { ok: false });
   const e = state.errors;
 
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Kayıt ol</CardTitle>
-        <CardDescription>Bursunu, harçlığını ve harcamalarını tek yerden takip et.</CardDescription>
+        <CardTitle>{t("auth.registerTitle")}</CardTitle>
+        <CardDescription>{t("auth.registerDescription")}</CardDescription>
       </CardHeader>
       <form action={action} noValidate>
         <CardContent className="grid gap-4">
-          {state.message && (
-            <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
-              {state.message}
-            </p>
-          )}
-          <FormField id="name" label="Ad" errors={e?.name}>
+          <FormMessage state={state} />
+          <FormField id="name" label={t("auth.name")} errors={e?.name}>
             <Input
               id="name"
               name="name"
@@ -41,7 +39,7 @@ export function RegisterForm() {
               required
             />
           </FormField>
-          <FormField id="email" label="E-posta" errors={e?.email}>
+          <FormField id="email" label={t("auth.email")} errors={e?.email}>
             <Input
               id="email"
               name="email"
@@ -51,7 +49,7 @@ export function RegisterForm() {
               required
             />
           </FormField>
-          <FormField id="password" label="Şifre (en az 8 karakter)" errors={e?.password}>
+          <FormField id="password" label={t("auth.passwordWithHint")} errors={e?.password}>
             <Input
               id="password"
               name="password"
@@ -60,7 +58,11 @@ export function RegisterForm() {
               required
             />
           </FormField>
-          <FormField id="confirmPassword" label="Şifre tekrar" errors={e?.confirmPassword}>
+          <FormField
+            id="confirmPassword"
+            label={t("auth.confirmPassword")}
+            errors={e?.confirmPassword}
+          >
             <Input
               id="confirmPassword"
               name="confirmPassword"
@@ -72,15 +74,15 @@ export function RegisterForm() {
         </CardContent>
         <CardFooter className="mt-6 flex-col gap-3">
           <Button type="submit" className="w-full" disabled={pending}>
-            {pending ? "Hesap oluşturuluyor…" : "Kayıt ol"}
+            {pending ? t("auth.registering") : t("auth.register")}
           </Button>
           <p className="text-sm text-muted-foreground">
-            Zaten hesabın var mı?{" "}
+            {t("auth.haveAccount")}{" "}
             <Link
               href="/giris"
               className="font-medium text-foreground underline underline-offset-4"
             >
-              Giriş yap
+              {t("auth.loginLink")}
             </Link>
           </p>
         </CardFooter>

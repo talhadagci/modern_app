@@ -5,12 +5,12 @@ export const categorySchema = z.object({
   name: z
     .string()
     .trim()
-    .min(1, { error: "Kategori adı gerekli" })
-    .max(30, { error: "Kategori adı en fazla 30 karakter olabilir" }),
+    .min(1, { error: "errors.categoryNameRequired" })
+    .max(30, { error: "errors.categoryNameTooLong" }),
   type: typeSchema,
   color: z
     .string()
-    .regex(/^#[0-9a-fA-F]{6}$/, { error: "Geçersiz renk" })
+    .regex(/^#[0-9a-fA-F]{6}$/, { error: "errors.colorInvalid" })
     .optional()
     .transform((v) => v ?? null),
 });

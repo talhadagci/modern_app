@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { FieldError } from "@/components/shared/form-field";
+import { useI18n } from "@/i18n/client";
 import { kurusToInput } from "@/lib/finance/money";
 import type { FormState } from "@/lib/validations/common";
 import { saveBudgetAction } from "@/server/actions/budgets";
@@ -18,11 +19,12 @@ export function BudgetLimitForm({
   categoryName: string;
   limit: number | null;
 }) {
+  const { t, msg, locale } = useI18n();
   const [state, action, pending] = useActionState(
     async (prev: FormState, formData: FormData) => {
       const result = await saveBudgetAction(prev, formData);
-      if (result.ok) toast.success(result.message);
-      else if (result.message) toast.error(result.message);
+      if (result.ok) toast.success(msg(result.message));
+      else if (result.message) toast.error(msg(result.message, result.messageParams));
       return result;
     },
     { ok: false },
@@ -38,14 +40,14 @@ export function BudgetLimitForm({
           id={inputId}
           name="monthlyLimit"
           inputMode="decimal"
-          placeholder="Limit yok"
-          defaultValue={state.values?.monthlyLimit ?? (limit ? kurusToInput(limit) : "")}
-          aria-label={`${categoryName} aylık limiti (₺)`}
+          placeholder={t("budget.noLimit")}
+          defaultValue={state.values?.monthlyLimit ?? (limit ? kurusToInput(limit, locale) : "")}
+          aria-label={t("budget.limitLabel", { name: categoryName })}
           aria-invalid={!!state.errors?.monthlyLimit}
           className="w-32"
         />
         <Button type="submit" variant="outline" disabled={pending}>
-          {pending ? "…" : "Kaydet"}
+          {pending ? "…" : t("common.save")}
         </Button>
       </div>
       <FieldError id={`${inputId}-error`} messages={state.errors?.monthlyLimit} />

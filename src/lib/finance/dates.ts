@@ -1,3 +1,5 @@
+import { DEFAULT_LOCALE, INTL_LOCALE, type Locale } from "@/i18n/config";
+
 /**
  * Tarih yardımcıları.
  * İşlem tarihleri "gün" hassasiyetindedir ve UTC gece yarısı olarak saklanır
@@ -44,18 +46,18 @@ export function lastNMonths(key: MonthKey, n: number): MonthKey[] {
   return Array.from({ length: n }, (_, i) => shiftMonth(key, i - (n - 1)));
 }
 
-/** "2026-12" → "Aralık 2026" */
-export function formatMonthLabel(key: MonthKey): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+/** "2026-12" → "Aralık 2026" (tr) / "December 2026" (en) */
+export function formatMonthLabel(key: MonthKey, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     month: "long",
     year: "numeric",
     timeZone: "UTC",
   }).format(monthRange(key).start);
 }
 
-/** "2026-12" → "Ara" */
-export function formatMonthShort(key: MonthKey): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+/** "2026-12" → "Ara" (tr) / "Dec" (en) */
+export function formatMonthShort(key: MonthKey, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     month: "short",
     timeZone: "UTC",
   }).format(monthRange(key).start);
@@ -83,9 +85,9 @@ export function todayString(now: Date = new Date()): string {
   return `${y}-${m}-${d}`;
 }
 
-/** Date → "10 Ara 2026" */
-export function formatDay(date: Date): string {
-  return new Intl.DateTimeFormat("tr-TR", {
+/** Date → "10 Ara 2026" (tr) / "10 Dec 2026" (en) */
+export function formatDay(date: Date, locale: Locale = DEFAULT_LOCALE): string {
+  return new Intl.DateTimeFormat(INTL_LOCALE[locale], {
     day: "numeric",
     month: "short",
     year: "numeric",

@@ -14,12 +14,12 @@ export async function saveCategoryAction(_prev: FormState, formData: FormData): 
 
   const id = formData.get("id");
   if (typeof id === "string" && id) {
-    return runMutation(() => updateCategory(db, user.id, id, parsed.data), "Kategori güncellendi");
+    return runMutation(() => updateCategory(db, user.id, id, parsed.data), "categories.updated");
   }
-  return runMutation(() => createCategory(db, user.id, parsed.data), "Kategori eklendi");
+  return runMutation(() => createCategory(db, user.id, parsed.data), "categories.created");
 }
 
 export async function deleteCategoryAction(id: string): Promise<FormState> {
   const user = await requireUser();
-  return runMutation(() => deleteCategory(db, user.id, id), "Kategori silindi");
+  return runMutation(() => deleteCategory(db, user.id, id), "categories.deleted");
 }

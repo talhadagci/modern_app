@@ -4,11 +4,11 @@ const emailSchema = z
   .string()
   .trim()
   .toLowerCase()
-  .pipe(z.email({ error: "Geçerli bir e-posta adresi girin" }));
+  .pipe(z.email({ error: "errors.emailInvalid" }));
 
 export const loginSchema = z.object({
   email: emailSchema,
-  password: z.string().min(1, { error: "Şifre gerekli" }),
+  password: z.string().min(1, { error: "errors.passwordRequired" }),
 });
 
 export const registerSchema = z
@@ -16,17 +16,17 @@ export const registerSchema = z
     name: z
       .string()
       .trim()
-      .min(2, { error: "Ad en az 2 karakter olmalı" })
-      .max(50, { error: "Ad en fazla 50 karakter olabilir" }),
+      .min(2, { error: "errors.nameTooShort" })
+      .max(50, { error: "errors.nameTooLong" }),
     email: emailSchema,
     password: z
       .string()
-      .min(8, { error: "Şifre en az 8 karakter olmalı" })
-      .max(100, { error: "Şifre çok uzun" }),
+      .min(8, { error: "errors.passwordTooShort" })
+      .max(100, { error: "errors.passwordTooLong" }),
     confirmPassword: z.string(),
   })
   .refine((d) => d.password === d.confirmPassword, {
-    error: "Şifreler eşleşmiyor",
+    error: "errors.passwordMismatch",
     path: ["confirmPassword"],
   });
 

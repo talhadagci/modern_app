@@ -10,10 +10,12 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
+import { useI18n } from "@/i18n/client";
 import { formatTRY, formatTRYCompact } from "@/lib/finance/money";
 import type { MonthBar } from "@/lib/finance/summary";
 
 export function MonthlyBarChart({ data }: { data: MonthBar[] }) {
+  const { t, locale } = useI18n();
   return (
     <div className="h-64">
       <ResponsiveContainer width="100%" height="100%">
@@ -26,7 +28,7 @@ export function MonthlyBarChart({ data }: { data: MonthBar[] }) {
             stroke="var(--muted-foreground)"
           />
           <YAxis
-            tickFormatter={(v) => formatTRYCompact(Number(v))}
+            tickFormatter={(v) => formatTRYCompact(Number(v), locale)}
             tickLine={false}
             axisLine={false}
             width={64}
@@ -34,7 +36,7 @@ export function MonthlyBarChart({ data }: { data: MonthBar[] }) {
             fontSize={12}
           />
           <Tooltip
-            formatter={(value) => formatTRY(Number(value))}
+            formatter={(value) => formatTRY(Number(value), locale)}
             cursor={{ fill: "var(--muted)", opacity: 0.5 }}
             contentStyle={{
               background: "var(--popover)",
@@ -46,14 +48,14 @@ export function MonthlyBarChart({ data }: { data: MonthBar[] }) {
           <Legend />
           <Bar
             dataKey="income"
-            name="Gelir"
+            name={t("common.income")}
             fill="var(--income)"
             radius={[4, 4, 0, 0]}
             maxBarSize={32}
           />
           <Bar
             dataKey="expense"
-            name="Gider"
+            name={t("common.expense")}
             fill="var(--expense)"
             radius={[4, 4, 0, 0]}
             maxBarSize={32}

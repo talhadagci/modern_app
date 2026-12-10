@@ -2,6 +2,7 @@ import Link from "next/link";
 import { WalletIcon } from "lucide-react";
 import { requireUser } from "@/server/session";
 import { DesktopNav, MobileNav } from "@/components/layout/app-nav";
+import { LanguageSwitcher } from "@/components/layout/language-switcher";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
 
@@ -18,6 +19,7 @@ export default async function AppLayout({ children }: LayoutProps<"/">) {
           </Link>
           <DesktopNav />
           <div className="ml-auto flex items-center gap-1">
+            <LanguageSwitcher />
             <ThemeToggle />
             <UserMenu name={user.name} email={user.email} />
           </div>

@@ -21,8 +21,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { FormField } from "@/components/shared/form-field";
+import { FormField, FormMessage } from "@/components/shared/form-field";
 import { CategoryDot } from "@/components/shared/category-dot";
+import { useI18n } from "@/i18n/client";
 import { kurusToInput } from "@/lib/finance/money";
 import { todayString, toDayString } from "@/lib/finance/dates";
 import type { FormState } from "@/lib/validations/common";
@@ -46,6 +47,7 @@ export function TransactionFormDialog({
   open,
   onOpenChange,
 }: Props) {
+  const { t } = useI18n();
   const [internalOpen, setInternalOpen] = useState(false);
   const isOpen = open ?? internalOpen;
   const setOpen = onOpenChange ?? setInternalOpen;
@@ -55,8 +57,10 @@ export function TransactionFormDialog({
       {trigger && <DialogTrigger asChild>{trigger}</DialogTrigger>}
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>{transaction ? "İşlemi düzenle" : "Yeni işlem"}</DialogTitle>
-          <DialogDescription>Gelir veya giderini kaydet.</DialogDescription>
+          <DialogTitle>
+            {transaction ? t("transactions.editTitle") : t("transactions.newTitle")}
+          </DialogTitle>
+          <DialogDescription>{t("transactions.formDescription")}</DialogDescription>
         </DialogHeader>
         {isOpen && (
           <TransactionForm
@@ -79,6 +83,7 @@ function TransactionForm({
   transaction?: TransactionRow;
   onDone: () => void;
 }) {
+  const { t, msg, cat, locale } = useI18n();
   const [type, setType] = useState<TxType>((transaction?.type as TxType) ?? "EXPENSE");
   const [categoryId, setCategoryId] = useState(transaction?.categoryId ?? "");
 
@@ -86,7 +91,7 @@ function TransactionForm({
     async (prev: FormState, formData: FormData) => {
       const result = await saveTransactionAction(prev, formData);
       if (result.ok) {
-        toast.success(result.message);
+        toast.success(msg(result.message));
         onDone();
       }
       return result;
@@ -112,50 +117,46 @@ function TransactionForm({
       >
         <TabsList className="grid w-full grid-cols-2">
           <TabsTrigger value="EXPENSE" className="data-[state=active]:text-expense">
-            Gider
+            {t("common.expense")}
           </TabsTrigger>
           <TabsTrigger value="INCOME" className="data-[state=active]:text-income">
-            Gelir
+            {t("common.income")}
           </TabsTrigger>
         </TabsList>
       </Tabs>
 
-      {state.message && !state.ok && (
-        <p className="rounded-md bg-destructive/10 p-3 text-sm text-destructive" role="alert">
-          {state.message}
-        </p>
-      )}
+      <FormMessage state={state} />
 
-      <FormField id="amount" label="Tutar (₺)" errors={e?.amount}>
+      <FormField id="amount" label={t("transactions.amount")} errors={e?.amount}>
         <Input
           id="amount"
           name="amount"
           inputMode="decimal"
-          placeholder="0,00"
+          placeholder={t("transactions.amountPlaceholder")}
           autoComplete="off"
-          defaultValue={v?.amount ?? (transaction ? kurusToInput(transaction.amount) : "")}
+          defaultValue={v?.amount ?? (transaction ? kurusToInput(transaction.amount, locale) : "")}
           aria-invalid={!!e?.amount}
           autoFocus
         />
       </FormField>
 
-      <FormField id="categoryId" label="Kategori" errors={e?.categoryId}>
+      <FormField id="categoryId" label={t("transactions.category")} errors={e?.categoryId}>
         <Select name="categoryId" value={categoryId} onValueChange={setCategoryId}>
           <SelectTrigger id="categoryId" className="w-full" aria-invalid={!!e?.categoryId}>
-            <SelectValue placeholder="Kategori seç" />
+            <SelectValue placeholder={t("transactions.selectCategory")} />
           </SelectTrigger>
           <SelectContent>
             {options.map((c) => (
               <SelectItem key={c.id} value={c.id}>
                 <CategoryDot color={c.color} />
-                {c.name}
+                {cat(c.name)}
               </SelectItem>
             ))}
           </SelectContent>
         </Select>
       </FormField>
 
-      <FormField id="date" label="Tarih" errors={e?.date}>
+      <FormField id="date" label={t("transactions.date")} errors={e?.date}>
         <Input
           id="date"
           name="date"
@@ -165,19 +166,19 @@ function TransactionForm({
         />
       </FormField>
 
-      <FormField id="description" label="Açıklama (isteğe bağlı)" errors={e?.description}>
+      <FormField id="description" label={t("transactions.description")} errors={e?.description}>
         <Input
           id="description"
           name="description"
           maxLength={200}
-          placeholder="Ör. Öğle yemeği"
+          placeholder={t("transactions.descriptionPlaceholder")}
           defaultValue={v?.description ?? transaction?.description ?? ""}
         />
       </FormField>
 
       <DialogFooter>
         <Button type="submit" disabled={pending} className="w-full sm:w-auto">
-          {pending ? "Kaydediliyor…" : "Kaydet"}
+          {pending ? t("common.saving") : t("common.save")}
         </Button>
       </DialogFooter>
     </form>
