@@ -108,3 +108,4 @@ e2e/                 Playwright senaryoları
 - [İsim 2]: [sorumluluk]
 - [İsim 3]: [sorumluluk]
 # modern_app
+# modern_app
