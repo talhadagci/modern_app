@@ -24,7 +24,8 @@ grafikler ve kategori bazlı bütçe uyarıları sunar.
 - [x] İşlem listesi: tarih aralığı, kategori ve tür filtreleri; açıklamada Türkçe karakter duyarlı arama
 - [x] Dashboard: aylık gelir/gider/net bakiye, kategori pasta grafiği, son 6 ay çubuk grafiği
 - [x] Aylık bütçe: kategori başına limit, %80'de sarı uyarı, aşımda kırmızı gösterge
-- [x] Türkçe arayüz, `1.250,50 ₺` biçimi, mobil öncelikli tasarım, açık/koyu tema
+- [x] Türkçe ve İngilizce arayüz (üst menüden değiştirilir; tarayıcı dili İngilizceyse varsayılan İngilizce), dile göre sayı/tarih biçimi (`1.250,50 ₺` / `₺1,250.50`)
+- [x] Mobil öncelikli tasarım, açık/koyu tema
 - [x] Demo verisi (seed), birim + entegrasyon + uçtan uca testler, GitHub Actions CI
 
 ### Nice-to-have
@@ -82,6 +83,7 @@ prisma/              şema, migration'lar, seed
 src/app/(auth)/      /giris, /kayit
 src/app/(app)/       / (dashboard), /islemler, /butce, /kategoriler — oturum zorunlu
 src/components/      arayüz bileşenleri (ui/ = shadcn)
+src/i18n/            dil desteği: sözlükler (tr, en), çevirici, dil çerezi
 src/lib/finance/     SAF iş mantığı: para biçimi, tarih, özet, bütçe durumu, arama
 src/lib/validations/ Zod şemaları ve URL filtreleri
 src/server/          oturum (requireUser), repository'ler (her sorgu userId ile), server action'lar
@@ -97,6 +99,7 @@ e2e/                 Playwright senaryoları
 - **Veri izolasyonu:** sayfalar ve server action'lar önce `requireUser()` çağırır; repository fonksiyonları her sorguda `userId` filtresi uygular. `tests/integration/data-isolation.test.ts` bunu doğrular.
 - **Kategoriler kullanıcıya kopyalanır:** kayıt sırasında hazır kategoriler kullanıcının hesabına eklenir, böylece herkes kendi kategorilerini düzenleyebilir. İşlemi olan kategori silinemez.
 - **Bütçe:** kategori başına tek bir aylık limit, her ay için geçerlidir.
+- **Çoklu dil:** `src/i18n/` altında kendi küçük katmanımız var. Metinler `dictionaries/tr.ts` ve `en.ts` içinde; TypeScript iki sözlüğün aynı anahtarlara sahip olmasını zorunlu kılar. Seçilen dil `locale` çerezinde tutulur. Doğrulama ve iş kuralı hataları metin değil çeviri anahtarı döndürür, arayüz bunları seçili dilde gösterir. Hazır kategoriler veritabanında Türkçe saklanır ve İngilizce arayüzde gösterilirken çevrilir; kullanıcının verdiği adlar olduğu gibi kalır. Yeni metin eklerken önce `tr.ts`'e, sonra `en.ts`'e ekleyin.
 - **PostgreSQL'e geçiş:** `schema.prisma` içindeki `provider` ile `src/lib/db-client.ts` içindeki adaptörü (`@prisma/adapter-pg`) değiştirmek yeterlidir. Tür alanları bu yüzden enum yerine `String` olarak tutulur ve Zod ile doğrulanır.
 
 ## Ekip
