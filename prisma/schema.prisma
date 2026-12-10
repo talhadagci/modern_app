@@ -1,0 +1,70 @@
+// Cüzdanım veritabanı şeması
+// Tutarlar kuruş cinsinden tam sayı (Int) olarak saklanır: 1.250,50 ₺ → 125050
+// Tür alanları ("INCOME" | "EXPENSE") SQLite/PostgreSQL taşınabilirliği için String tutulur;
+// geçerlilik Zod şemalarıyla sağlanır (src/lib/validations).
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model User {
+  id           String        @id @default(cuid())
+  name         String
+  email        String        @unique
+  passwordHash String
+  createdAt    DateTime      @default(now())
+  categories   Category[]
+  transactions Transaction[]
+  budgets      Budget[]
+}
+
+model Category {
+  id           String        @id @default(cuid())
+  userId       String
+  user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name         String
+  type         String // "INCOME" | "EXPENSE"
+  icon         String?
+  color        String?
+  isDefault    Boolean       @default(false)
+  createdAt    DateTime      @default(now())
+  transactions Transaction[]
+  budget       Budget?
+
+  @@unique([userId, name, type])
+  @@index([userId])
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  type        String // "INCOME" | "EXPENSE"
+  amount      Int // kuruş, her zaman pozitif
+  date        DateTime
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+  @@index([categoryId])
+}
+
+model Budget {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId   String   @unique
+  category     Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  monthlyLimit Int // kuruş
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
